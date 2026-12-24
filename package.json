@@ -1,0 +1,21 @@
+{
+  "name": "lms-platform",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "infra:up": "docker compose -f docker-compose.dev.yml up -d",
+    "infra:down": "docker compose -f docker-compose.dev.yml down",
+    "keys:gen": "node infra/scripts/generate-keys.mjs",
+    "db:generate": "pnpm --filter @lms/api exec prisma generate && pnpm --filter @lms/worker exec prisma generate --schema=../api/prisma/schema.prisma",
+    "db:migrate": "pnpm --filter @lms/api exec prisma migrate dev",
+    "db:seed": "pnpm --filter @lms/api exec prisma db seed",
+    "build:shared": "pnpm --filter @lms/shared build",
+    "dev:api": "pnpm --filter @lms/api dev",
+    "dev:worker": "pnpm --filter @lms/worker dev",
+    "dev:web": "pnpm --filter @lms/web dev",
+    "dev": "pnpm build:shared && pnpm --parallel --filter @lms/api --filter @lms/worker --filter @lms/web dev",
+    "build": "pnpm build:shared && pnpm --filter @lms/api build && pnpm --filter @lms/worker build && pnpm --filter @lms/web build",
+    "typecheck": "pnpm -r exec tsc --noEmit"
+  }
+}
