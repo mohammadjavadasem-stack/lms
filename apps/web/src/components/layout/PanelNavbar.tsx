@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -15,6 +15,7 @@ import {
   Settings,
   Compass,
   ChevronLeft,
+  ArrowRight,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth.store';
 import { apiClient } from '@/lib/api-client';
@@ -57,6 +58,46 @@ export function PanelNavbar({ role }: { role: 'ADMIN' | 'TEACHER' | 'STUDENT' })
   const router = useRouter();
   const { user, clearSession } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+  const linkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const [bubble, setBubble] = useState<{ top: number; height: number; opacity: number }>({
+    top: 0,
+    height: 0,
+    opacity: 0,
+  });
+
+  const navLinks = LINKS_BY_ROLE[role];
+  const activeIdx = useMemo(() => {
+    const idx = navLinks.findIndex((item) => pathname.startsWith(item.href));
+    return idx >= 0 ? idx : 0;
+  }, [navLinks, pathname]);
+  const displayIdx = hoveredIdx !== null ? hoveredIdx : activeIdx;
+
+  useEffect(() => {
+    if (!sidebarOpen) {
+      setHoveredIdx(null);
+      return;
+    }
+    const updateBubble = () => {
+      const container = navRef.current;
+      const el = linkRefs.current[displayIdx];
+      if (!container || !el) return;
+      const cRect = container.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      setBubble({
+        top: eRect.top - cRect.top,
+        height: eRect.height,
+        opacity: 1,
+      });
+    };
+    const raf = requestAnimationFrame(updateBubble);
+    window.addEventListener('resize', updateBubble);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateBubble);
+    };
+  }, [sidebarOpen, displayIdx, navLinks.length]);
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -79,23 +120,47 @@ export function PanelNavbar({ role }: { role: 'ADMIN' | 'TEACHER' | 'STUDENT' })
     }
   };
 
+  const dashboardHref = LINKS_BY_ROLE[role][0].href;
+  const showBackButton = pathname !== dashboardHref;
+
+  const handleBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push(dashboardHref);
+    }
+  };
+
   return (
     <>
       <nav
         dir="rtl"
-        className="sticky top-0 z-30 border-b border-white/10 bg-slate-900/85 px-4 py-3 backdrop-blur-xl sm:px-8"
+        className="liquid-glass-panel sticky top-0 z-30 border-b px-4 py-3 sm:px-8"
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-          {/* سمت راست: دکمه همبرگری منو + لوگو */}
+          {/* سمت راست: دکمه همبرگری منو + دکمه بازگشت + لوگو */}
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="باز کردن منوی دسترسی‌ها"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-800/80 text-slate-200 transition hover:bg-slate-700 sm:h-10 sm:w-10"
+              className="liquid-glass-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white sm:h-10 sm:w-10"
             >
               <Menu className="h-5 w-5" />
             </button>
+
+            {showBackButton && (
+              <button
+                type="button"
+                onClick={handleBack}
+                aria-label="بازگشت به صفحه قبل"
+                title="بازگشت"
+                className="liquid-glass-btn inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-slate-200 hover:text-white sm:h-10 sm:px-3.5"
+              >
+                <ArrowRight className="h-4 w-4" />
+                <span className="hidden sm:inline">بازگشت</span>
+              </button>
+            )}
 
             <Link href={LINKS_BY_ROLE[role][0].href} className="flex min-w-0 items-center gap-2">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white sm:h-9 sm:w-9">
@@ -119,7 +184,7 @@ export function PanelNavbar({ role }: { role: 'ADMIN' | 'TEACHER' | 'STUDENT' })
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
+              className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-rose-200 hover:text-rose-100"
             >
               <LogOut className="h-3.5 w-3.5" />
               خروج
@@ -136,7 +201,7 @@ export function PanelNavbar({ role }: { role: 'ADMIN' | 'TEACHER' | 'STUDENT' })
             onClick={() => setSidebarOpen(false)}
           />
 
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col justify-between border-l border-white/10 bg-slate-900 p-5 shadow-2xl">
+          <aside className="liquid-glass-panel relative z-10 flex h-full w-72 max-w-[85vw] flex-col justify-between border-l p-5">
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div className="flex items-center gap-2.5">
@@ -152,7 +217,7 @@ export function PanelNavbar({ role }: { role: 'ADMIN' | 'TEACHER' | 'STUDENT' })
                   type="button"
                   onClick={() => setSidebarOpen(false)}
                   aria-label="بستن منو"
-                  className="rounded-xl border border-white/10 p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                  className="liquid-glass-btn rounded-full p-2 text-slate-300 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -167,26 +232,50 @@ export function PanelNavbar({ role }: { role: 'ADMIN' | 'TEACHER' | 'STUDENT' })
                 </div>
               )}
 
-              <nav className="space-y-1.5">
-                {LINKS_BY_ROLE[role].map((item) => {
-                  const active = pathname.startsWith(item.href);
+              <nav
+                ref={navRef}
+                onMouseLeave={() => setHoveredIdx(null)}
+                className="relative space-y-1.5"
+              >
+                {/* حباب لغزنده عمودی لیکوئید گلس هنگام جابه‌جایی بین بخش‌ها */}
+                <span
+                  aria-hidden="true"
+                  className="liquid-glass-bubble-y pointer-events-none absolute inset-x-0 top-0 rounded-2xl"
+                  style={{
+                    transform: `translate3d(0, ${bubble.top}px, 0)`,
+                    height: `${bubble.height}px`,
+                    opacity: bubble.opacity,
+                  }}
+                />
+
+                {navLinks.map((item, idx) => {
+                  const isHighlighted = idx === displayIdx;
                   const Icon = item.icon;
                   return (
                     <Link
                       key={item.href}
+                      ref={(el) => {
+                        linkRefs.current[idx] = el;
+                      }}
                       href={item.href}
+                      onMouseEnter={() => setHoveredIdx(idx)}
+                      onFocus={() => setHoveredIdx(idx)}
                       onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
-                        active
-                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                          : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                      className={`relative z-10 flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs font-semibold transition-colors duration-300 ${
+                        isHighlighted
+                          ? 'text-white'
+                          : 'text-slate-300 hover:text-white'
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
                         <Icon className="h-4 w-4" />
                         {item.label}
                       </span>
-                      <ChevronLeft className="h-3.5 w-3.5 opacity-60" />
+                      <ChevronLeft
+                        className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                          isHighlighted ? '-translate-x-0.5 opacity-95' : 'opacity-50'
+                        }`}
+                      />
                     </Link>
                   );
                 })}
@@ -194,14 +283,14 @@ export function PanelNavbar({ role }: { role: 'ADMIN' | 'TEACHER' | 'STUDENT' })
             </div>
 
             <div className="space-y-2 border-t border-white/10 pt-4">
-              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2">
+              <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-slate-950/50 px-3 py-2">
                 <span className="text-xs text-slate-400">پوسته نمایش</span>
                 <ThemeToggle />
               </div>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
+                className="liquid-glass-btn flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold text-rose-200 hover:text-rose-100"
               >
                 <LogOut className="h-4 w-4" />
                 خروج از حساب کاربری

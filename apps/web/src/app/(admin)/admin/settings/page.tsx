@@ -294,6 +294,8 @@ export default function AdminSettingsPage() {
                       <option value="SUMMER">تابستان (ریزش برگ‌های سبز تابستانی)</option>
                       <option value="AUTUMN">پاییز (برگ‌ریزان پاییزی)</option>
                       <option value="WINTER">زمستان (بارش برف)</option>
+                      <option value="YALDA">شب یلدا (انار، هندوانه و دانه انار)</option>
+                      <option value="NOWRUZ">نوروز (هفت‌سین و شکوفه‌های بهاری)</option>
                     </select>
                   </div>
                 </div>

@@ -11,6 +11,7 @@ import {
   Lock,
   Loader2,
   VolumeX,
+  Hand,
 } from 'lucide-react';
 import { ClassroomParticipant } from '@/stores/classroom.store';
 import { toPersianDigits } from '@/lib/api-client';
@@ -23,6 +24,7 @@ interface ParticipantsPanelProps {
     targetUserId: string,
     patch: { canSpeak?: boolean; canShowVideo?: boolean },
   ) => Promise<void>;
+  onLowerHand?: (targetUserId: string) => void;
   onMuteAllStudents?: () => Promise<void>;
 }
 
@@ -31,6 +33,7 @@ export function ParticipantsPanel({
   currentUserId,
   isTeacher,
   onTogglePermission,
+  onLowerHand,
   onMuteAllStudents,
 }: ParticipantsPanelProps) {
   const [search, setSearch] = useState('');
@@ -43,6 +46,8 @@ export function ParticipantsPanel({
       .sort((a, b) => {
         if (a.role === 'TEACHER') return -1;
         if (b.role === 'TEACHER') return 1;
+        if (a.handRaised && !b.handRaised) return -1;
+        if (!a.handRaised && b.handRaised) return 1;
         return a.fullName.localeCompare(b.fullName, 'fa');
       })
       .filter((p) => !q || p.fullName.toLowerCase().includes(q));
@@ -150,6 +155,15 @@ export function ParticipantsPanel({
                       {p.fullName}
                     </span>
                     {isMe && <span className="text-[10px] text-cyan-300">(شما)</span>}
+                    {p.handRaised && (
+                      <span
+                        title="دست بالا برای سوال"
+                        className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300"
+                      >
+                        <Hand className="h-3 w-3" />
+                        سوال
+                      </span>
+                    )}
                   </div>
                   <span className="text-[10px] text-slate-400">
                     {isRowTeacher ? 'استاد کلاس' : 'دانش‌آموز'}
@@ -161,6 +175,16 @@ export function ParticipantsPanel({
                 <div className="flex shrink-0 items-center gap-1.5">
                   {isTeacher ? (
                     <>
+                      {p.handRaised && onLowerHand && (
+                        <button
+                          type="button"
+                          onClick={() => onLowerHand(p.userId)}
+                          title="پایین آوردن دست دانش‌آموز"
+                          className="flex h-8 w-8 items-center justify-center rounded-xl border border-amber-400/50 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
+                        >
+                          <Hand className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={micBusy}

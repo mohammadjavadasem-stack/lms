@@ -6,8 +6,8 @@ export const mediasoupConfig = {
   worker: {
     rtcMinPort: Number(process.env.MEDIASOUP_MIN_PORT || 40000),
     rtcMaxPort: Number(process.env.MEDIASOUP_MAX_PORT || 40100),
-    logLevel: (process.env.NODE_ENV === 'production' ? 'warn' : 'debug') as mediasoupTypes.WorkerLogLevel,
-    logTags: ['info', 'ice', 'dtls', 'rtp', 'srtp', 'rtcp'] as mediasoupTypes.WorkerLogTag[],
+    logLevel: 'warn' as mediasoupTypes.WorkerLogLevel,
+    logTags: [] as mediasoupTypes.WorkerLogTag[],
   },
   router: {
     mediaCodecs: [
@@ -16,6 +16,12 @@ export const mediasoupConfig = {
         mimeType: 'audio/opus',
         clockRate: 48000,
         channels: 2,
+        parameters: {
+          minptime: 10,
+          useinbandfec: 1,
+          usedtx: 1,
+          maxaveragebitrate: 48000,
+        },
       },
       {
         kind: 'video',
@@ -34,7 +40,7 @@ export const mediasoupConfig = {
           'x-google-start-bitrate': 1000,
         },
       },
-    ] as mediasoupTypes.RtpCodecCapability[],
+    ] as unknown as mediasoupTypes.RtpCodecCapability[],
   },
   webRtcTransport: {
     listenInfos: [

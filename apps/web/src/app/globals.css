@@ -3,32 +3,67 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  background-color: #020617;
-  color: #f1f5f9;
   font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+  min-height: 100vh;
+  padding-bottom: 6.25rem;
+  transition: background-color 250ms ease, color 250ms ease;
 }
 
-/* اسکرول‌بار ظریف سازگار با تم تیره */
+/* ============================================================================
+   پس‌زمینه اتمسفریک لیکویید گلس (Apple Liquid Glass)
+   ============================================================================ */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #050a18;
+  background-image:
+    radial-gradient(at 10% 15%, rgba(56, 189, 248, 0.24) 0px, transparent 48%),
+    radial-gradient(at 90% 10%, rgba(129, 140, 248, 0.28) 0px, transparent 46%),
+    radial-gradient(at 78% 82%, rgba(244, 114, 182, 0.2) 0px, transparent 50%),
+    radial-gradient(at 18% 86%, rgba(52, 211, 153, 0.16) 0px, transparent 48%);
+  color: #f1f5f9;
+}
+
+html.light {
+  color-scheme: light;
+}
+
+html.light body {
+  background-color: #eef3fb;
+  background-image:
+    radial-gradient(at 10% 14%, rgba(125, 211, 252, 0.58) 0px, transparent 50%),
+    radial-gradient(at 90% 10%, rgba(249, 168, 212, 0.52) 0px, transparent 48%),
+    radial-gradient(at 76% 84%, rgba(165, 180, 252, 0.54) 0px, transparent 52%),
+    radial-gradient(at 18% 88%, rgba(110, 231, 183, 0.44) 0px, transparent 48%);
+  color: #0f172a;
+}
+
+/* اسکرول‌بار شیشه‌ای ظریف */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.45);
+  background: rgba(99, 102, 241, 0.38);
   border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.75);
+  background: rgba(99, 102, 241, 0.65);
+  background-clip: content-box;
 }
 
 /* تنظیمات ظاهری Video.js */
@@ -37,55 +72,263 @@ body {
   width: 70px !important;
   height: 70px !important;
   line-height: 68px !important;
-  background-color: rgba(79, 70, 229, 0.85) !important;
-  border: 2px solid rgba(255, 255, 255, 0.25) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(79, 70, 229, 0.85)) !important;
+  backdrop-filter: blur(18px) saturate(200%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 14px 30px -8px rgba(79, 70, 229, 0.5) !important;
 }
 
 /* ============================================================================
-   حالت روشن (Light Mode)
+   کارت‌ها، هدرها، منوهای کشویی و مودال‌ها (Apple Liquid Glass)
    ============================================================================ */
-html.light {
-  color-scheme: light;
+html.dark .bg-slate-950,
+html.light .bg-slate-950 {
+  background-color: transparent !important;
 }
 
-html.light body {
-  background-color: #f8fafc;
-  color: #0f172a;
+html.dark .bg-slate-900,
+html.dark [class*='bg-slate-900/'] {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(15, 23, 42, 0.56) 55%,
+    rgba(15, 23, 42, 0.7) 100%
+  ) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 34px -16px rgba(0, 0, 0, 0.62) !important;
 }
 
-html.light ::-webkit-scrollbar-track {
-  background: #e2e8f0;
-}
-
-html.light ::-webkit-scrollbar-thumb {
-  background: rgba(79, 70, 229, 0.35);
-}
-
-html.light .bg-slate-950,
-html.light [class*='bg-slate-950/'] {
-  background-color: #f1f5f9 !important;
+html.dark [class*='bg-slate-950/'] {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(15, 23, 42, 0.5) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
 }
 
 html.light .bg-slate-900,
 html.light [class*='bg-slate-900/'] {
-  background-color: #ffffff !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.5) 55%,
+    rgba(241, 245, 249, 0.58) 100%
+  ) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.45),
+    0 12px 30px -14px rgba(15, 23, 42, 0.14),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light [class*='bg-slate-950/'] {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(248, 250, 252, 0.44) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 16px -10px rgba(15, 23, 42, 0.1) !important;
 }
 
 html.light .bg-slate-800,
 html.light [class*='bg-slate-800/'] {
-  background-color: #e2e8f0 !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(241, 245, 249, 0.62) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 5px 14px -8px rgba(15, 23, 42, 0.12),
+    0 0 0 0.5px rgba(15, 23, 42, 0.07) !important;
+}
+
+html.dark .bg-slate-800,
+html.dark [class*='bg-slate-800/'] {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(30, 41, 59, 0.62) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 16px -8px rgba(0, 0, 0, 0.4) !important;
 }
 
 html.light [class*='from-indigo-950'],
 html.light [class*='via-slate-900'],
 html.light [class*='to-slate-900'] {
-  background-image: linear-gradient(to left, #eef2ff, #ffffff, #f8fafc) !important;
+  background-image: linear-gradient(
+    to left,
+    rgba(238, 242, 255, 0.72),
+    rgba(255, 255, 255, 0.58),
+    rgba(248, 250, 252, 0.5)
+  ) !important;
 }
 
 html.light [class*='border-white/'] {
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
 }
 
+/* ============================================================================
+   همه دکمه‌ها و لینک‌های دکمه‌ای (Apple Liquid Glass Buttons)
+   ============================================================================ */
+button,
+a[class*='rounded-xl'],
+a[class*='rounded-2xl'],
+a[class*='rounded-full'] {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms ease,
+    background-color 200ms ease;
+}
+
+button:not(:disabled):active,
+a[class*='rounded-xl']:active,
+a[class*='rounded-2xl']:active {
+  transform: scale(0.96);
+}
+
+/* دکمه‌های رنگی اصلی (Liquid Glass Meniscus Sheen) */
+.btn-dynamic,
+.brand-solid,
+button[class*='bg-indigo-600'],
+button[class*='bg-rose-600'],
+button[class*='bg-emerald-600'],
+button[class*='bg-cyan-600'],
+button[class*='bg-amber-600'],
+a[class*='bg-indigo-600'],
+a[class*='bg-rose-600'],
+a[class*='bg-emerald-600'] {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(0, 0, 0, 0.1) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 8px 20px -10px rgba(15, 23, 42, 0.34) !important;
+}
+
+/* درخشش عبوری روی دکمه‌های پویا */
+.btn-dynamic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 82%
+  );
+  transform: translateX(-130%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-dynamic:hover,
+button[class*='bg-indigo-600']:not(:disabled):hover,
+button[class*='bg-rose-600']:not(:disabled):hover,
+button[class*='bg-emerald-600']:not(:disabled):hover,
+a[class*='bg-indigo-600']:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 14px 30px -10px rgba(15, 23, 42, 0.4) !important;
+}
+
+.btn-dynamic:hover::after {
+  transform: translateX(130%);
+}
+
+/* دکمه‌های شیشه‌ای ثانویه (Frosted Glass Pill Buttons) */
+html.light button[class*='border-white/'],
+html.light a[class*='border-white/'] {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.48) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 6px 16px -8px rgba(15, 23, 42, 0.14),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.dark button[class*='border-white/'],
+html.dark a[class*='border-white/'] {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 6px 18px -8px rgba(0, 0, 0, 0.44) !important;
+}
+
+/* ============================================================================
+   فیلدهای ورودی شیشه‌ای در تمام صفحات (Inputs / Selects / Textareas)
+   ============================================================================ */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+select,
+textarea {
+  transition: box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+html.light input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+html.light select,
+html.light textarea {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  color: #0f172a !important;
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 0.5px rgba(15, 23, 42, 0.1) !important;
+}
+
+html.dark input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+html.dark select,
+html.dark textarea {
+  background: rgba(15, 23, 42, 0.45) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #f8fafc !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* ============================================================================
+   خوانایی متن‌ها در حالت روشن (Light Mode Text Contrast)
+   ============================================================================ */
 html.light .text-slate-100 {
   color: #0f172a !important;
 }
@@ -133,29 +376,49 @@ html.light .video-js * {
   color: #ffffff !important;
 }
 
-html.light .text-cyan-300 {
+html.light .text-cyan-300,
+html.light .text-cyan-200,
+html.light .text-cyan-100 {
   color: #0e7490 !important;
 }
 
-html.light .text-indigo-300 {
-  color: #4338ca !important;
+html.light .text-indigo-300,
+html.light .text-indigo-200,
+html.light .text-indigo-100,
+html.light .text-indigo-50 {
+  color: #3730a3 !important;
 }
 
-html.light .text-emerald-300 {
-  color: #047857 !important;
+html.light .text-emerald-300,
+html.light .text-emerald-200,
+html.light .text-emerald-100 {
+  color: #065f46 !important;
 }
 
-html.light .text-amber-300 {
-  color: #b45309 !important;
+html.light .text-amber-300,
+html.light .text-amber-200,
+html.light .text-amber-100 {
+  color: #92400e !important;
 }
 
+html.light .text-rose-100,
 html.light .text-rose-200,
 html.light .text-rose-300 {
-  color: #be123c !important;
+  color: #9f1239 !important;
+}
+
+html.light .text-slate-50 {
+  color: #0f172a !important;
+}
+
+html.light .placeholder-slate-500::placeholder,
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #64748b !important;
 }
 
 /* ============================================================================
-   انیمیشن‌های فصلی و افکت پویا برای دکمه‌ها
+   انیمیشن‌های فصلی و عمق سه‌بعدی کارت‌ها
    ============================================================================ */
 @keyframes seasonFall {
   0% {
@@ -184,46 +447,528 @@ html.light .text-rose-300 {
   will-change: transform, opacity;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .season-particle-fall {
-    animation: none;
-    display: none;
+.card-3d {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.card-3d:hover {
+  transform: translateY(-4px);
+}
+
+html.light .card-3d:hover {
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.98),
+    0 26px 52px -18px rgba(15, 23, 42, 0.24),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.dark .card-3d:hover {
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.38),
+    0 28px 56px -20px rgba(0, 0, 0, 0.8) !important;
+}
+
+@keyframes seasonSwayTree {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1.1deg);
   }
 }
 
-.btn-dynamic {
-  position: relative;
-  overflow: hidden;
+@keyframes seasonSwayBranch {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+.season-sway-tree {
+  animation: seasonSwayTree 7s ease-in-out infinite;
+}
+
+.season-sway-branch {
+  animation: seasonSwayBranch 6.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-particle-fall,
+  .season-sway-tree,
+  .season-sway-branch,
+  .card-3d,
+  .btn-dynamic {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ============================================================================
+   تغییر هوشمند رنگ کادرها و اتمسفر شیشه‌ای متناسب با فصل انتخاب‌شده
+   ============================================================================ */
+/* بهار — صورتی شکوفه‌ای لطیف */
+html.light[data-season='spring'] body {
+  background-color: #fdf2f8;
+  background-image:
+    radial-gradient(at 10% 14%, rgba(251, 207, 232, 0.72) 0px, transparent 50%),
+    radial-gradient(at 88% 12%, rgba(249, 168, 212, 0.52) 0px, transparent 48%),
+    radial-gradient(at 76% 84%, rgba(254, 205, 211, 0.55) 0px, transparent 52%),
+    radial-gradient(at 18% 88%, rgba(233, 213, 255, 0.45) 0px, transparent 48%);
+}
+html.light[data-season='spring'] .bg-slate-900,
+html.light[data-season='spring'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(255, 245, 250, 0.78) 0%, rgba(253, 242, 248, 0.5) 100%) !important;
+  border-color: rgba(244, 114, 182, 0.36) !important;
+}
+html.dark[data-season='spring'] .bg-slate-900,
+html.dark[data-season='spring'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(244, 114, 182, 0.16) 0%, rgba(30, 15, 32, 0.62) 100%) !important;
+  border-color: rgba(249, 168, 212, 0.28) !important;
+}
+
+/* تابستان — سبز زمردی شاداب */
+html.light[data-season='summer'] body {
+  background-color: #f0fdf4;
+  background-image:
+    radial-gradient(at 10% 14%, rgba(167, 243, 208, 0.68) 0px, transparent 50%),
+    radial-gradient(at 88% 12%, rgba(187, 247, 208, 0.55) 0px, transparent 48%),
+    radial-gradient(at 76% 84%, rgba(254, 240, 138, 0.38) 0px, transparent 52%),
+    radial-gradient(at 18% 88%, rgba(153, 246, 228, 0.45) 0px, transparent 48%);
+}
+html.light[data-season='summer'] .bg-slate-900,
+html.light[data-season='summer'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(240, 253, 244, 0.78) 0%, rgba(220, 252, 231, 0.46) 100%) !important;
+  border-color: rgba(34, 197, 94, 0.34) !important;
+}
+html.dark[data-season='summer'] .bg-slate-900,
+html.dark[data-season='summer'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(34, 197, 94, 0.15) 0%, rgba(8, 28, 20, 0.64) 100%) !important;
+  border-color: rgba(74, 222, 128, 0.26) !important;
+}
+
+/* پاییز — نارنجی و کهربایی گرم */
+html.light[data-season='autumn'] body {
+  background-color: #fff7ed;
+  background-image:
+    radial-gradient(at 10% 14%, rgba(254, 215, 170, 0.76) 0px, transparent 50%),
+    radial-gradient(at 88% 12%, rgba(253, 186, 116, 0.56) 0px, transparent 48%),
+    radial-gradient(at 76% 84%, rgba(254, 240, 138, 0.44) 0px, transparent 52%),
+    radial-gradient(at 18% 88%, rgba(254, 202, 202, 0.42) 0px, transparent 48%);
+}
+html.light[data-season='autumn'] .bg-slate-900,
+html.light[data-season='autumn'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(255, 247, 237, 0.8) 0%, rgba(255, 237, 213, 0.5) 100%) !important;
+  border-color: rgba(249, 115, 22, 0.36) !important;
+}
+html.dark[data-season='autumn'] .bg-slate-900,
+html.dark[data-season='autumn'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(249, 115, 22, 0.16) 0%, rgba(36, 18, 10, 0.66) 100%) !important;
+  border-color: rgba(251, 146, 60, 0.28) !important;
+}
+
+/* زمستان — آبی یخی شفاف */
+html.light[data-season='winter'] body {
+  background-color: #f0f9ff;
+  background-image:
+    radial-gradient(at 10% 14%, rgba(186, 230, 253, 0.76) 0px, transparent 50%),
+    radial-gradient(at 88% 12%, rgba(224, 242, 254, 0.65) 0px, transparent 48%),
+    radial-gradient(at 76% 84%, rgba(165, 243, 252, 0.45) 0px, transparent 52%),
+    radial-gradient(at 18% 88%, rgba(203, 213, 225, 0.52) 0px, transparent 48%);
+}
+html.light[data-season='winter'] .bg-slate-900,
+html.light[data-season='winter'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(240, 249, 255, 0.8) 0%, rgba(224, 242, 254, 0.5) 100%) !important;
+  border-color: rgba(56, 189, 248, 0.36) !important;
+}
+html.dark[data-season='winter'] .bg-slate-900,
+html.dark[data-season='winter'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.16) 0%, rgba(10, 24, 42, 0.66) 100%) !important;
+  border-color: rgba(125, 211, 252, 0.28) !important;
+}
+
+/* شب یلدا — اناری یاقوتی و طلایی گرم */
+html.light[data-season='yalda'] body {
+  background-color: #fff1f2;
+  background-image:
+    radial-gradient(at 10% 14%, rgba(254, 205, 211, 0.72) 0px, transparent 50%),
+    radial-gradient(at 88% 12%, rgba(253, 164, 175, 0.48) 0px, transparent 48%),
+    radial-gradient(at 76% 84%, rgba(254, 240, 138, 0.4) 0px, transparent 52%),
+    radial-gradient(at 18% 88%, rgba(187, 247, 208, 0.34) 0px, transparent 48%);
+}
+html.light[data-season='yalda'] .bg-slate-900,
+html.light[data-season='yalda'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(255, 241, 242, 0.82) 0%, rgba(255, 228, 230, 0.52) 100%) !important;
+  border-color: rgba(225, 29, 72, 0.34) !important;
+}
+html.dark[data-season='yalda'] body {
+  background-color: #16060b;
+  background-image:
+    radial-gradient(at 12% 16%, rgba(190, 18, 60, 0.3) 0px, transparent 48%),
+    radial-gradient(at 88% 12%, rgba(251, 191, 36, 0.16) 0px, transparent 46%),
+    radial-gradient(at 78% 84%, rgba(159, 18, 57, 0.28) 0px, transparent 50%),
+    radial-gradient(at 20% 88%, rgba(16, 185, 129, 0.14) 0px, transparent 48%);
+}
+html.dark[data-season='yalda'] .bg-slate-900,
+html.dark[data-season='yalda'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(225, 29, 72, 0.18) 0%, rgba(36, 10, 18, 0.68) 100%) !important;
+  border-color: rgba(251, 113, 133, 0.3) !important;
+}
+
+/* نوروز — فیروزه‌ای، سبز بهاری و طلایی */
+html.light[data-season='nowruz'] body {
+  background-color: #ecfdf5;
+  background-image:
+    radial-gradient(at 10% 14%, rgba(167, 243, 208, 0.72) 0px, transparent 50%),
+    radial-gradient(at 88% 12%, rgba(153, 246, 228, 0.56) 0px, transparent 48%),
+    radial-gradient(at 76% 84%, rgba(254, 240, 138, 0.44) 0px, transparent 52%),
+    radial-gradient(at 18% 88%, rgba(251, 207, 232, 0.46) 0px, transparent 48%);
+}
+html.light[data-season='nowruz'] .bg-slate-900,
+html.light[data-season='nowruz'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(236, 253, 245, 0.82) 0%, rgba(209, 250, 229, 0.5) 100%) !important;
+  border-color: rgba(20, 184, 166, 0.34) !important;
+}
+html.dark[data-season='nowruz'] body {
+  background-color: #051814;
+  background-image:
+    radial-gradient(at 12% 16%, rgba(16, 185, 129, 0.24) 0px, transparent 48%),
+    radial-gradient(at 88% 12%, rgba(45, 212, 191, 0.2) 0px, transparent 46%),
+    radial-gradient(at 78% 84%, rgba(251, 191, 36, 0.16) 0px, transparent 50%),
+    radial-gradient(at 20% 88%, rgba(244, 114, 182, 0.16) 0px, transparent 48%);
+}
+html.dark[data-season='nowruz'] .bg-slate-900,
+html.dark[data-season='nowruz'] [class*='bg-slate-900/'] {
+  background: linear-gradient(145deg, rgba(20, 184, 166, 0.16) 0%, rgba(6, 30, 26, 0.68) 100%) !important;
+  border-color: rgba(94, 234, 212, 0.28) !important;
+}
+
+/* محو شدن نرم انتهای شاخه داخل کادر */
+.branch-fade-mask {
+  -webkit-mask-image: linear-gradient(to left, #000000 58%, transparent 100%);
+  mask-image: linear-gradient(to left, #000000 58%, transparent 100%);
+}
+
+/* ============================================================================
+   نوار شناور لیکوئید گلس اپل (Floating Pill Dock + Spring Overshoot Bubble)
+   ============================================================================ */
+.liquid-glass-dock {
+  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms ease,
-    filter 220ms ease;
+    transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 300ms ease;
 }
 
-.btn-dynamic::after {
-  content: '';
-  position: absolute;
-  inset: 0;
+html.dark .liquid-glass-dock {
   background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.28) 50%,
-    transparent 80%
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(10, 22, 32, 0.56) 52%,
+    rgba(6, 14, 24, 0.72) 100%
   );
-  transform: translateX(-120%);
-  transition: transform 600ms ease;
-  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 24px rgba(56, 189, 248, 0.08),
+    0 24px 52px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08);
 }
 
-.btn-dynamic:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
+html.light .liquid-glass-dock {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(241, 245, 249, 0.48) 55%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55),
+    0 20px 44px -14px rgba(15, 23, 42, 0.26),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08);
 }
 
-.btn-dynamic:hover::after {
-  transform: translateX(120%);
+/* حباب شیشه‌ای متحرک زیر آیتم فعال/هاور‌شده با انیمیشن فنری (Overshoot) */
+.liquid-glass-bubble {
+  will-change: transform, width;
+  transition:
+    transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 200ms ease;
 }
 
-.btn-dynamic:active {
-  transform: scale(0.97);
+html.dark .liquid-glass-bubble {
+  background: radial-gradient(
+      120% 100% at 50% 0%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(165, 243, 252, 0.16) 44%,
+      rgba(255, 255, 255, 0.06) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 6px rgba(56, 189, 248, 0.24),
+    0 8px 22px -6px rgba(0, 0, 0, 0.52),
+    0 0 16px -4px rgba(125, 211, 252, 0.35);
+}
+
+html.light .liquid-glass-bubble {
+  background: radial-gradient(
+      120% 100% at 50% 0%,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(224, 242, 254, 0.72) 52%,
+      rgba(255, 255, 255, 0.55) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -2px 6px rgba(56, 189, 248, 0.18),
+    0 10px 24px -8px rgba(15, 23, 42, 0.2),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06);
+}
+
+html.light .liquid-glass-dock a {
+  color: #334155 !important;
+}
+
+html.light .liquid-glass-dock a:hover,
+html.light .liquid-glass-dock a[class*='scale-[1.04]'] {
+  color: #0f172a !important;
+}
+
+/* هماهنگی حباب و نوار لیکوئید گلس با تم فصل */
+html.dark[data-season='spring'] .liquid-glass-bubble {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 8px rgba(244, 114, 182, 0.32),
+    0 0 18px -4px rgba(249, 168, 212, 0.42);
+}
+html.dark[data-season='summer'] .liquid-glass-bubble {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 8px rgba(52, 211, 153, 0.32),
+    0 0 18px -4px rgba(110, 231, 183, 0.42);
+}
+html.dark[data-season='autumn'] .liquid-glass-bubble {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 8px rgba(251, 146, 60, 0.35),
+    0 0 18px -4px rgba(253, 186, 116, 0.45);
+}
+html.dark[data-season='winter'] .liquid-glass-bubble {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 8px rgba(56, 189, 248, 0.35),
+    0 0 18px -4px rgba(125, 211, 252, 0.45);
+}
+html.dark[data-season='yalda'] .liquid-glass-bubble {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 8px rgba(225, 29, 72, 0.4),
+    0 0 18px -4px rgba(251, 113, 133, 0.48);
+}
+html.dark[data-season='nowruz'] .liquid-glass-bubble {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 8px rgba(20, 184, 166, 0.36),
+    0 0 18px -4px rgba(94, 234, 212, 0.46);
+}
+
+/* اعمال انیمیشن فنری (Spring Overshoot) و افکت لیکوئید گلس روی همه دکمه‌ها و لینک‌های دکمه‌ای سایت */
+button,
+a[class*='rounded-xl'],
+a[class*='rounded-2xl'],
+a[class*='rounded-full'] {
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+button:not(:disabled):hover,
+a[class*='rounded-xl']:hover,
+a[class*='rounded-2xl']:hover,
+a[class*='rounded-full']:hover {
+  transform: translateY(-1.5px) scale(1.015);
+}
+
+/* پنل و کشوی لیکوئید گلس (هم‌شکل نوار پایین، برای منوی همبرگری و نوار بالا) */
+.liquid-glass-panel {
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+}
+
+html.dark .liquid-glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(10, 22, 34, 0.64) 48%,
+    rgba(6, 14, 24, 0.78) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 28px rgba(56, 189, 248, 0.07),
+    0 24px 60px -16px rgba(0, 0, 0, 0.75) !important;
+}
+
+html.light .liquid-glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(241, 245, 249, 0.58) 55%,
+    rgba(255, 255, 255, 0.7) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55),
+    0 20px 50px -16px rgba(15, 23, 42, 0.22),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* حباب لغزنده عمودی برای منوی همبرگری (Spring Overshoot) */
+.liquid-glass-bubble-y {
+  will-change: transform, height;
+  transition:
+    transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    height 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 200ms ease;
+}
+
+html.dark .liquid-glass-bubble-y {
+  background: radial-gradient(
+    130% 110% at 50% 0%,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(165, 243, 252, 0.14) 48%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
+    inset 0 -2px 6px rgba(56, 189, 248, 0.22),
+    0 10px 24px -8px rgba(0, 0, 0, 0.48),
+    0 0 16px -4px rgba(125, 211, 252, 0.3);
+}
+
+html.light .liquid-glass-bubble-y {
+  background: radial-gradient(
+    130% 110% at 50% 0%,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(224, 242, 254, 0.72) 55%,
+    rgba(255, 255, 255, 0.56) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -2px 6px rgba(56, 189, 248, 0.18),
+    0 10px 24px -10px rgba(15, 23, 42, 0.18),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06);
+}
+
+/* هماهنگی حباب منوی همبرگری با رنگ هر فصل */
+html.dark[data-season='spring'] .liquid-glass-bubble-y {
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.68), inset 0 -2px 8px rgba(244, 114, 182, 0.32), 0 0 18px -4px rgba(249, 168, 212, 0.4);
+}
+html.dark[data-season='summer'] .liquid-glass-bubble-y {
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.68), inset 0 -2px 8px rgba(52, 211, 153, 0.32), 0 0 18px -4px rgba(110, 231, 183, 0.4);
+}
+html.dark[data-season='autumn'] .liquid-glass-bubble-y {
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.68), inset 0 -2px 8px rgba(251, 146, 60, 0.34), 0 0 18px -4px rgba(253, 186, 116, 0.42);
+}
+html.dark[data-season='winter'] .liquid-glass-bubble-y {
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.68), inset 0 -2px 8px rgba(56, 189, 248, 0.34), 0 0 18px -4px rgba(125, 211, 252, 0.42);
+}
+html.dark[data-season='yalda'] .liquid-glass-bubble-y {
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.68), inset 0 -2px 8px rgba(225, 29, 72, 0.38), 0 0 18px -4px rgba(251, 113, 133, 0.45);
+}
+html.dark[data-season='nowruz'] .liquid-glass-bubble-y {
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.68), inset 0 -2px 8px rgba(20, 184, 166, 0.36), 0 0 18px -4px rgba(94, 234, 212, 0.44);
+}
+
+/* افکت حباب لیکوئید گلس روی تمام کلیدهای شیشه‌ای ثانویه و کنترل‌های ناوبری */
+html.dark .liquid-glass-btn {
+  background: radial-gradient(
+    120% 100% at 50% 0%,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(165, 243, 252, 0.08) 52%,
+    rgba(255, 255, 255, 0.04) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.46),
+    inset 0 -1px 4px rgba(56, 189, 248, 0.14),
+    0 8px 20px -10px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.light .liquid-glass-btn {
+  background: radial-gradient(
+    120% 100% at 50% 0%,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(224, 242, 254, 0.56) 55%,
+    rgba(255, 255, 255, 0.52) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 1),
+    inset 0 -1px 4px rgba(56, 189, 248, 0.12),
+    0 8px 20px -10px rgba(15, 23, 42, 0.18),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* جلوگیری از سفید شدن دکمه‌های انتخاب رنگ در حالت روشن */
+html.light button.color-swatch,
+html.dark button.color-swatch {
+  background-image: none !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25) !important;
+}
+
+/* ارتقای کلیدهای اصلی رنگی به درخشش لیکوئید گلس مشابه نوار پایین */
+.btn-dynamic,
+button[class*='bg-indigo-600'],
+button[class*='bg-rose-600'],
+button[class*='bg-emerald-600'],
+button[class*='bg-cyan-600'],
+button[class*='bg-amber-600'],
+a[class*='bg-indigo-600'],
+a[class*='bg-rose-600'],
+a[class*='bg-emerald-600'] {
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.18),
+    0 10px 24px -10px rgba(15, 23, 42, 0.36) !important;
+}
+
+/* انیمیشن شناور شدن واکنش‌های ایموجی شبیه گوگل میت */
+@keyframes reactionFloatUp {
+  0% {
+    transform: translate3d(-50%, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    transform: translate3d(-50%, -28px, 0) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-50%, -72vh, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+.reaction-float-up {
+  animation: reactionFloatUp 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
 }

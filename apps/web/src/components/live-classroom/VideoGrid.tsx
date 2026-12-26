@@ -57,7 +57,7 @@ function VideoTile({
       />
 
       {isScreen && (
-        <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-slate-950/75 px-3 py-1 text-xs font-medium text-cyan-300 backdrop-blur-md">
+        <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-slate-950/85 px-3 py-1 text-xs font-medium text-cyan-300">
           <MonitorUp className="h-3.5 w-3.5" />
           اشتراک صفحه {item.fullName}
         </div>
@@ -67,13 +67,13 @@ function VideoTile({
         type="button"
         onClick={handleFullscreen}
         title="نمایش تمام‌صفحه"
-        className="absolute left-3 top-3 rounded-xl border border-white/15 bg-slate-950/70 p-2 text-slate-200 opacity-0 backdrop-blur-md transition hover:bg-slate-900 group-hover:opacity-100"
+        className="absolute left-3 top-3 rounded-xl border border-white/15 bg-slate-950/80 p-2 text-slate-200 opacity-0 transition hover:bg-slate-900 group-hover:opacity-100"
       >
         <Maximize2 className="h-4 w-4" />
       </button>
 
       <div className="absolute bottom-3 right-3 left-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-slate-950/75 px-3 py-1.5 text-xs text-white backdrop-blur-md">
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-slate-950/85 px-3 py-1.5 text-xs text-white">
           {isTeacher && <GraduationCap className="h-3.5 w-3.5 text-indigo-400" />}
           <span className="truncate font-medium">
             {item.fullName}
@@ -82,7 +82,7 @@ function VideoTile({
         </div>
 
         {hasActiveMic && (
-          <div className="flex h-7 w-7 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/20 text-emerald-300 backdrop-blur-md">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/25 text-emerald-300">
             <Mic className="h-3.5 w-3.5" />
           </div>
         )}
@@ -91,24 +91,12 @@ function VideoTile({
   );
 }
 
-function RemoteAudioPlayer({ stream }: { stream: MediaStream }) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    const el = audioRef.current;
-    if (!el) return;
-    el.srcObject = stream;
-    return () => {
-      el.srcObject = null;
-    };
-  }, [stream]);
-
-  return <audio ref={audioRef} autoPlay playsInline className="hidden" />;
-}
-
 export function VideoGrid({ streams, teacherName }: VideoGridProps) {
   const screenStream = streams.find((s) => s.source === 'screen');
-  const webcamStreams = streams.filter((s) => s.source === 'webcam');
+  // حذف هر کاشی تکراری از یک کاربر
+  const webcamMap = new Map<string, ClassroomStream>();
+  streams.filter((s) => s.source === 'webcam').forEach((s) => webcamMap.set(s.userId, s));
+  const webcamStreams = Array.from(webcamMap.values());
   const remoteAudioStreams = streams.filter((s) => s.source === 'mic' && !s.isLocal);
   const activeMicUserIds = new Set(
     streams.filter((s) => s.source === 'mic').map((s) => s.userId),
@@ -125,9 +113,6 @@ export function VideoGrid({ streams, teacherName }: VideoGridProps) {
 
   return (
     <div className="relative flex h-full w-full flex-col gap-3 overflow-hidden p-3 sm:p-4">
-      {remoteAudioStreams.map((audioItem) => (
-        <RemoteAudioPlayer key={audioItem.producerId} stream={audioItem.stream} />
-      ))}
 
       {screenStream ? (
         <div className="flex h-full min-h-0 flex-col gap-3 lg:flex-row">

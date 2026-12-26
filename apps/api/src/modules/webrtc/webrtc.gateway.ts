@@ -20,6 +20,14 @@ interface SocketUser {
   fullName: string;
 }
 
+interface RoomSettings {
+  allowStudentMic: boolean;
+  allowStudentCam: boolean;
+  allowStudentScreenShare: boolean;
+  whiteboardEnabled: boolean;
+  isRecording: boolean;
+}
+
 @WebSocketGateway({
   namespace: '/classroom',
   cors: {
@@ -34,6 +42,9 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
     string,
     Map<string, { canSpeak: boolean; canShowVideo: boolean }>
   >();
+
+  private roomRaisedHands = new Map<string, Set<string>>();
+  private roomSettings = new Map<string, RoomSettings>();
 
   constructor(
     private readonly jwtService: JwtService,
@@ -63,6 +74,7 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
     if (!sessionId || !user) return;
 
     this.mediasoup.cleanupPeer(sessionId, client.id);
+    this.roomRaisedHands.get(sessionId)?.delete(user.userId);
     client.to(sessionId).emit('peerLeft', { userId: user.userId });
 
     await this.prisma.sessionParticipant.updateMany({
@@ -100,9 +112,20 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     const router = await this.mediasoup.getOrCreateRouter(session.id);
 
+    if (!this.roomSettings.has(session.id)) {
+      this.roomSettings.set(session.id, {
+        allowStudentMic: session.defaultMicAllowed,
+        allowStudentCam: session.defaultCamAllowed,
+        allowStudentScreenShare: false,
+        whiteboardEnabled: false,
+        isRecording: session.autoRecord,
+      });
+    }
+    const settings = this.roomSettings.get(session.id)!;
+
     const initialPerm = {
-      canSpeak: isClassTeacher ? true : session.defaultMicAllowed,
-      canShowVideo: isClassTeacher ? true : session.defaultCamAllowed,
+      canSpeak: isClassTeacher ? true : settings.allowStudentMic,
+      canShowVideo: isClassTeacher ? true : settings.allowStudentCam,
     };
 
     if (!this.roomPermissions.has(session.id)) {
@@ -141,15 +164,20 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
       },
     });
 
+    const raisedSet = this.roomRaisedHands.get(session.id) || new Set<string>();
+
     return {
+      classId: session.classId,
       rtpCapabilities: router.rtpCapabilities,
       permissions: initialPerm,
+      roomSettings: settings,
       existingProducers: this.mediasoup.getRoomProducers(session.id, client.id),
       existingParticipants: activeParticipants.map((p) => ({
         userId: p.user.id,
         fullName: `${p.user.firstName} ${p.user.lastName}`,
         role: p.user.role.name,
         permissions: { canSpeak: p.canSpeak, canShowVideo: p.canShowVideo },
+        handRaised: raisedSet.has(p.user.id),
       })),
     };
   }
@@ -195,13 +223,14 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const perm = this.roomPermissions.get(sessionId)?.get(user.userId);
 
     if (!isClassTeacher) {
-      if (payload.appData.source === 'screen') {
-        return { error: 'فقط معلم اجازه اشتراک صفحه دارد' };
+      const settings = this.roomSettings.get(sessionId);
+      if (payload.appData.source === 'screen' && !settings?.allowStudentScreenShare) {
+        return { error: 'اشتراک صفحه برای دانش‌آموزان توسط معلم غیرفعال است' };
       }
       if (payload.kind === 'audio' && !perm?.canSpeak) {
         return { error: 'دسترسی میکروفن شما توسط معلم غیرفعال است' };
       }
-      if (payload.kind === 'video' && !perm?.canShowVideo) {
+      if (payload.kind === 'video' && payload.appData.source === 'webcam' && !perm?.canShowVideo) {
         return { error: 'دسترسی دوربین شما توسط معلم غیرفعال است' };
       }
     }
@@ -215,7 +244,8 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
       { ...payload.appData, userId: user.userId, fullName: user.fullName, role: user.role },
     );
 
-    if (isClassTeacher) {
+    const settings = this.roomSettings.get(sessionId);
+    if (isClassTeacher && settings?.isRecording !== false) {
       await this.recorder.attachTeacherProducer(sessionId, producer);
     }
 
@@ -226,6 +256,21 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
     });
 
     return { producerId: producer.id };
+  }
+
+  @SubscribeMessage('closeProducer')
+  handleCloseProducer(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { producerId: string },
+  ) {
+    const { sessionId } = client.data;
+    if (!sessionId || !payload?.producerId) return { ok: false };
+
+    const closed = this.mediasoup.closeProducer(sessionId, client.id, payload.producerId);
+    if (closed) {
+      this.server.to(sessionId).emit('producerClosed', { producerId: payload.producerId });
+    }
+    return { ok: closed };
   }
 
   @SubscribeMessage('consume')
@@ -283,6 +328,7 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
         sessionId,
         payload.targetUserId,
         'video',
+        'webcam',
       );
       closedIds.forEach((id) => this.server.to(sessionId).emit('producerClosed', { producerId: id }));
     }
@@ -293,6 +339,190 @@ export class WebRtcGateway implements OnGatewayConnection, OnGatewayDisconnect {
     });
 
     return { ok: true, permissions: updated };
+  }
+
+  @SubscribeMessage('updateRoomSettings')
+  async handleUpdateRoomSettings(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: Partial<RoomSettings>,
+  ) {
+    if (!client.data.isClassTeacher) {
+      return { error: 'فقط معلم کلاس مجاز به تغییر تنظیمات اتاق است' };
+    }
+
+    const sessionId: string = client.data.sessionId;
+    const prev = this.roomSettings.get(sessionId) || {
+      allowStudentMic: false,
+      allowStudentCam: false,
+      allowStudentScreenShare: false,
+      whiteboardEnabled: false,
+      isRecording: false,
+    };
+
+    const next: RoomSettings = {
+      allowStudentMic: payload.allowStudentMic ?? prev.allowStudentMic,
+      allowStudentCam: payload.allowStudentCam ?? prev.allowStudentCam,
+      allowStudentScreenShare: payload.allowStudentScreenShare ?? prev.allowStudentScreenShare,
+      whiteboardEnabled: payload.whiteboardEnabled ?? prev.whiteboardEnabled,
+      isRecording: payload.isRecording ?? prev.isRecording,
+    };
+    this.roomSettings.set(sessionId, next);
+
+    if (payload.allowStudentMic !== undefined || payload.allowStudentCam !== undefined) {
+      await this.prisma.session.update({
+        where: { id: sessionId },
+        data: {
+          defaultMicAllowed: next.allowStudentMic,
+          defaultCamAllowed: next.allowStudentCam,
+        },
+      });
+
+      const roomMap = this.roomPermissions.get(sessionId);
+      if (roomMap) {
+        const studentParticipants = await this.prisma.sessionParticipant.findMany({
+          where: { sessionId, leftAt: null, user: { role: { name: 'STUDENT' } } },
+          select: { userId: true },
+        });
+        const studentIds = new Set(studentParticipants.map((p) => p.userId));
+        for (const [uid, perm] of roomMap.entries()) {
+          if (!studentIds.has(uid)) continue;
+          const updated = {
+            canSpeak: payload.allowStudentMic ?? perm.canSpeak,
+            canShowVideo: payload.allowStudentCam ?? perm.canShowVideo,
+          };
+          roomMap.set(uid, updated);
+          this.server.to(sessionId).emit('permissionUpdated', {
+            userId: uid,
+            permissions: updated,
+          });
+        }
+      }
+
+      if (payload.allowStudentMic === false) {
+        const closed = this.mediasoup.closeAllStudentProducersBySource(sessionId, 'mic');
+        closed.forEach((id) => this.server.to(sessionId).emit('producerClosed', { producerId: id }));
+      }
+      if (payload.allowStudentCam === false) {
+        const closed = this.mediasoup.closeAllStudentProducersBySource(sessionId, 'webcam');
+        closed.forEach((id) => this.server.to(sessionId).emit('producerClosed', { producerId: id }));
+      }
+    }
+
+    if (payload.allowStudentScreenShare === false) {
+      const closed = this.mediasoup.closeAllStudentProducersBySource(sessionId, 'screen');
+      closed.forEach((id) => this.server.to(sessionId).emit('producerClosed', { producerId: id }));
+    }
+
+    if (payload.isRecording !== undefined && payload.isRecording !== prev.isRecording) {
+      await this.prisma.session.update({
+        where: { id: sessionId },
+        data: { autoRecord: next.isRecording },
+      });
+      if (!next.isRecording) {
+        await this.recorder.stopAndEnqueueRecording(sessionId).catch(() => undefined);
+      }
+    }
+
+    this.server.to(sessionId).emit('roomSettingsUpdated', next);
+    return { ok: true, roomSettings: next };
+  }
+
+  @SubscribeMessage('whiteboardDraw')
+  handleWhiteboardDraw(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: any,
+  ) {
+    const { sessionId } = client.data;
+    if (!sessionId) return;
+    client.to(sessionId).emit('whiteboardDraw', payload);
+  }
+
+  @SubscribeMessage('whiteboardClear')
+  handleWhiteboardClear(@ConnectedSocket() client: Socket) {
+    if (!client.data.isClassTeacher) return;
+    const { sessionId } = client.data;
+    if (!sessionId) return;
+    this.server.to(sessionId).emit('whiteboardClear');
+  }
+
+  @SubscribeMessage('sendReaction')
+  handleSendReaction(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { emoji: string },
+  ) {
+    const { sessionId, user } = client.data;
+    if (!sessionId || !user) return;
+    const allowed = new Set(['😂', '👍', '❤️', '👏', '🌸', '🎉', '🤔', '🔥']);
+    const emoji = allowed.has(payload?.emoji) ? payload.emoji : '👍';
+
+    this.server.to(sessionId).emit('reactionReceived', {
+      id: crypto.randomUUID(),
+      userId: user.userId,
+      fullName: user.fullName,
+      emoji,
+    });
+  }
+
+  @SubscribeMessage('fileShared')
+  handleFileShared(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { fileName: string },
+  ) {
+    if (!client.data.isClassTeacher) return;
+    const { sessionId, user } = client.data;
+    if (!sessionId) return;
+    const safeName = String(payload?.fileName || 'فایل جدید').slice(0, 120);
+    this.server.to(sessionId).emit('chatMessage', {
+      id: crypto.randomUUID(),
+      userId: user.userId,
+      fullName: user.fullName,
+      role: user.role,
+      text: `📎 فایل جدید بارگذاری شد: ${safeName}`,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  @SubscribeMessage('toggleHandRaise')
+  handleToggleHandRaise(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { raised: boolean },
+  ) {
+    const { sessionId, user } = client.data;
+    if (!sessionId || !user) return { error: 'نشست نامعتبر است' };
+
+    if (!this.roomRaisedHands.has(sessionId)) {
+      this.roomRaisedHands.set(sessionId, new Set());
+    }
+    const raisedSet = this.roomRaisedHands.get(sessionId)!;
+    const raised = Boolean(payload?.raised);
+    if (raised) raisedSet.add(user.userId);
+    else raisedSet.delete(user.userId);
+
+    this.server.to(sessionId).emit('handRaiseUpdated', {
+      userId: user.userId,
+      fullName: user.fullName,
+      raised,
+    });
+
+    return { ok: true, raised };
+  }
+
+  @SubscribeMessage('lowerStudentHand')
+  handleLowerStudentHand(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { targetUserId: string },
+  ) {
+    if (!client.data.isClassTeacher) {
+      return { error: 'فقط معلم کلاس مجاز است' };
+    }
+    const sessionId: string = client.data.sessionId;
+    this.roomRaisedHands.get(sessionId)?.delete(payload.targetUserId);
+
+    this.server.to(sessionId).emit('handRaiseUpdated', {
+      userId: payload.targetUserId,
+      raised: false,
+    });
+    return { ok: true };
   }
 
   @SubscribeMessage('sendChatMessage')

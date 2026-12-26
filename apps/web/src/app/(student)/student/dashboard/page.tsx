@@ -120,9 +120,10 @@ export default function StudentDashboardPage() {
               ) : (
                 <div className="space-y-3">
                   {myClasses.map((cls) => (
-                    <div
+                    <Link
                       key={cls.enrollmentId}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4"
+                      href={`/student/my-classes/${cls.classId}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4 transition hover:border-indigo-400/50 hover:bg-slate-900/80"
                     >
                       <div>
                         <p className="text-sm font-bold text-white">{cls.title}</p>
@@ -140,7 +141,7 @@ export default function StudentDashboardPage() {
                           {toPersianDigits(cls.exams?.length || 0)} آزمون
                         </span>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               )}

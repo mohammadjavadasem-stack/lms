@@ -81,9 +81,10 @@ export class SessionsService {
       throw new ForbiddenException('فقط معلم کلاس می‌تواند جلسه را پایان دهد');
     }
 
-    // ابتدا ضبط متوقف و به صف FFmpeg/HLS ارسال می‌شود، سپس اتاق مدیا بسته می‌شود
-    await this.recorder.stopAndEnqueueRecording(session.id);
-    this.mediasoup.closeRoom(session.id);
+    // ابتدا ضبط متوقف و در پس‌زمینه آپلود می‌شود؛ بستن اتاق بعد از خروج FFmpeg انجام می‌گیرد
+    await this.recorder.stopAndEnqueueRecording(session.id, () => {
+      this.mediasoup.closeRoom(session.id);
+    });
 
     await this.prisma.sessionParticipant.updateMany({
       where: { sessionId: session.id, leftAt: null },

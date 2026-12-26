@@ -123,17 +123,77 @@ export class EnrollmentsService {
       orderBy: { enrolledAt: 'desc' },
       include: {
         subject: { select: { id: true, title: true } },
-        teacher: { include: { user: { select: { firstName: true, lastName: true } } } },
+        teacher: {
+          include: { user: { select: { firstName: true, lastName: true, avatarUrl: true } } },
+        },
         class: {
           include: {
             sessions: {
-              where: { status: { in: ['LIVE', 'SCHEDULED'] } },
+              where: { status: { not: 'CANCELLED' } },
               orderBy: { scheduledStartAt: 'asc' },
+              include: {
+                recordings: {
+                  where: { status: 'READY', isPublished: true },
+                  orderBy: { createdAt: 'asc' },
+                  select: {
+                    id: true,
+                    sessionId: true,
+                    title: true,
+                    durationSeconds: true,
+                    createdAt: true,
+                  },
+                },
+                files: {
+                  where: { deletedAt: null },
+                  orderBy: { createdAt: 'desc' },
+                  select: {
+                    id: true,
+                    sessionId: true,
+                    recordingId: true,
+                    originalName: true,
+                    fileExtension: true,
+                    sizeBytes: true,
+                    createdAt: true,
+                  },
+                },
+              },
             },
             recordings: {
               where: { status: 'READY', isPublished: true },
+              orderBy: { createdAt: 'asc' },
+              select: {
+                id: true,
+                sessionId: true,
+                title: true,
+                durationSeconds: true,
+                createdAt: true,
+                files: {
+                  where: { deletedAt: null },
+                  orderBy: { createdAt: 'desc' },
+                  select: {
+                    id: true,
+                    sessionId: true,
+                    recordingId: true,
+                    originalName: true,
+                    fileExtension: true,
+                    sizeBytes: true,
+                    createdAt: true,
+                  },
+                },
+              },
+            },
+            files: {
+              where: { deletedAt: null },
               orderBy: { createdAt: 'desc' },
-              select: { id: true, title: true, durationSeconds: true, createdAt: true },
+              select: {
+                id: true,
+                sessionId: true,
+                recordingId: true,
+                originalName: true,
+                fileExtension: true,
+                sizeBytes: true,
+                createdAt: true,
+              },
             },
             exams: {
               where: { isPublished: true },
@@ -158,10 +218,13 @@ export class EnrollmentsService {
       scheduleInfo: e.class.scheduleInfo,
       subject: e.subject,
       teacherName: `${e.teacher.user.firstName} ${e.teacher.user.lastName}`,
+      teacherAvatarUrl: e.teacher.user.avatarUrl,
       lockedAt: e.lockedAt,
       liveSessions: e.class.sessions.filter((s) => s.status === 'LIVE'),
       upcomingSessions: e.class.sessions.filter((s) => s.status === 'SCHEDULED'),
+      sessions: e.class.sessions,
       recordings: e.class.recordings,
+      files: e.class.files,
       exams: e.class.exams.map((ex) => ({
         id: ex.id,
         title: ex.title,

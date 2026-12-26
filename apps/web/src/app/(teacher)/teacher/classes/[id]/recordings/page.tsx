@@ -22,6 +22,7 @@ import {
   AlertTriangle,
   Radio,
   Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import { apiClient, toPersianDigits } from '@/lib/api-client';
 import { PanelNavbar } from '@/components/layout/PanelNavbar';
@@ -91,6 +92,19 @@ export default function TeacherClassRecordingsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
   const [previewRecording, setPreviewRecording] = useState<TeacherRecordingItem | null>(null);
+  const [openingFileId, setOpeningFileId] = useState<string | null>(null);
+
+  const handlePreviewFile = async (fileId: string) => {
+    setOpeningFileId(fileId);
+    try {
+      const { data } = await apiClient.get(`/student/files/${fileId}/download`);
+      if (data?.data?.downloadUrl) {
+        window.open(data.data.downloadUrl, '_blank', 'noopener,noreferrer');
+      }
+    } finally {
+      setOpeningFileId(null);
+    }
+  };
 
   const { data: recordings = [], isLoading } = useQuery<TeacherRecordingItem[]>({
     queryKey: ['teacher-recordings', classId],
@@ -388,28 +402,48 @@ export default function TeacherClassRecordingsPage() {
                                 key={file.id}
                                 className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/80 px-3.5 py-2.5"
                               >
-                                <div className="flex min-w-0 items-center gap-2.5">
+                                <button
+                                  type="button"
+                                  onClick={() => void handlePreviewFile(file.id)}
+                                  className="flex min-w-0 flex-1 items-center gap-2.5 text-right hover:opacity-85"
+                                  title="کلیک برای باز کردن و بررسی فایل"
+                                >
                                   <FileText className="h-4 w-4 shrink-0 text-indigo-400" />
                                   <div className="min-w-0">
-                                    <p className="truncate text-xs font-medium text-white">
+                                    <p className="truncate text-xs font-medium text-white underline-offset-2 hover:underline">
                                       {file.originalName}
                                     </p>
                                     <p className="text-[10px] text-slate-400">
                                       {file.fileExtension.toUpperCase()} • {formatSize(file.sizeBytes)}
                                     </p>
                                   </div>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (window.confirm(`فایل «${file.originalName}» حذف شود؟`)) {
-                                      deleteFileMutation.mutate(file.id);
-                                    }
-                                  }}
-                                  className="rounded-lg p-1.5 text-slate-400 hover:text-rose-300"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
+                                <div className="flex shrink-0 items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={openingFileId === file.id}
+                                    onClick={() => void handlePreviewFile(file.id)}
+                                    title="مشاهده / دانلود فایل"
+                                    className="rounded-lg p-1.5 text-cyan-300 hover:bg-white/10"
+                                  >
+                                    {openingFileId === file.id ? (
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    ) : (
+                                      <ExternalLink className="h-3.5 w-3.5" />
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (window.confirm(`فایل «${file.originalName}» حذف شود؟`)) {
+                                        deleteFileMutation.mutate(file.id);
+                                      }
+                                    }}
+                                    className="rounded-lg p-1.5 text-slate-400 hover:text-rose-300"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
                               </div>
                             ))}
                           </div>

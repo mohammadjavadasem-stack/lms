@@ -21,7 +21,7 @@ import {
 import { apiClient, toPersianDigits } from '@/lib/api-client';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { PublicHlsPlayer } from '@/components/video-player/PublicHlsPlayer';
-import { SeasonalEffects, type SeasonalTheme } from '@/components/effects/SeasonalEffects';
+import type { SeasonalTheme } from '@/components/effects/SeasonalEffects';
 
 interface LandingData {
   config: {
@@ -160,7 +160,6 @@ export default function HomePage() {
 
   return (
     <div dir="rtl" className="min-h-screen bg-slate-950 text-slate-100">
-      <SeasonalEffects theme={config.seasonalTheme || 'NONE'} />
 
       {config.announcementText?.trim() && (
         <div
@@ -233,7 +232,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-8 sm:py-14">
+      <main className="relative z-20 mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-8 sm:py-14">
         {/* بخش معرفی دو ستونه (Editorial Hero) */}
         <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
@@ -291,7 +290,7 @@ export default function HomePage() {
 
           {/* کارت آمار و وضعیت زنده آکادمی */}
           {config.showStats && (
-            <div className="rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-sm lg:col-span-5">
+            <div className="card-3d rounded-3xl border border-white/10 bg-slate-900 p-6 lg:col-span-5">
               <p className="mb-4 text-xs font-bold text-slate-400">آمار لحظه‌ای آکادمی</p>
               <div className="grid grid-cols-2 gap-4">
                 {[
@@ -304,7 +303,7 @@ export default function HomePage() {
                   return (
                     <div
                       key={item.label}
-                      className="rounded-xl border border-white/10 bg-slate-950/60 p-4"
+                      className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 transition-transform duration-200 hover:-translate-y-0.5"
                     >
                       <div className={`mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg ${accent.softBg}`}>
                         <Icon className="h-4 w-4" />
@@ -340,7 +339,7 @@ export default function HomePage() {
               {featuredRecordings.map((rec) => (
                 <article
                   key={rec.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900 p-5 transition hover:border-indigo-400/40"
+                  className="card-3d flex flex-col justify-between gap-4 rounded-3xl border border-white/10 bg-slate-900 p-5"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -400,7 +399,7 @@ export default function HomePage() {
                 {classes.map((cls) => (
                   <article
                     key={cls.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900 p-5 transition hover:border-indigo-400/40"
+                    className="card-3d flex flex-col justify-between gap-4 rounded-3xl border border-white/10 bg-slate-900 p-5"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -477,7 +476,7 @@ export default function HomePage() {
                 {teachers.map((t) => (
                   <article
                     key={t.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900 p-5"
+                    className="card-3d flex flex-col justify-between gap-4 rounded-3xl border border-white/10 bg-slate-900 p-5"
                   >
                     <div className="space-y-3">
                       {t.avatarUrl ? (
@@ -513,7 +512,7 @@ export default function HomePage() {
         )}
       </main>
 
-      <footer className="border-t border-white/10 bg-slate-900/50 py-6 text-center text-xs text-slate-500">
+      <footer className="relative z-20 border-t border-white/10 bg-slate-900/50 py-6 text-center text-xs text-slate-500">
         {config.footerText}
       </footer>
 

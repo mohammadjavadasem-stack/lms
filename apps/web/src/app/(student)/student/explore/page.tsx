@@ -209,8 +209,8 @@ export default function StudentExploreCatalogPage() {
                     {item.lockStatus === 'LOCKED_TO_THIS' ? (
                       <button
                         type="button"
-                        onClick={() => router.push('/student/my-classes')}
-                        className="w-full rounded-2xl border border-emerald-500/40 bg-emerald-500/15 py-2.5 text-sm font-semibold text-emerald-300"
+                        onClick={() => router.push(`/student/my-classes/${item.id}`)}
+                        className="w-full rounded-2xl border border-emerald-500/40 bg-emerald-500/15 py-2.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
                       >
                         ورود به کلاس و ویدیوها
                       </button>

@@ -239,10 +239,20 @@ export class MediasoupService implements OnModuleInit, OnModuleDestroy {
     return result;
   }
 
+  closeProducer(sessionId: string, socketId: string, producerId: string): boolean {
+    const peer = this.rooms.get(sessionId)?.peers.get(socketId);
+    const producer = peer?.producers.get(producerId);
+    if (!peer || !producer) return false;
+    producer.close();
+    peer.producers.delete(producerId);
+    return true;
+  }
+
   closeUserProducersByKind(
     sessionId: string,
     targetUserId: string,
     kind: mediasoupTypes.MediaKind,
+    source?: 'mic' | 'webcam' | 'screen',
   ): string[] {
     const room = this.rooms.get(sessionId);
     if (!room) return [];
@@ -250,7 +260,28 @@ export class MediasoupService implements OnModuleInit, OnModuleDestroy {
     const closedIds: string[] = [];
     for (const peer of room.peers.values()) {
       for (const [producerId, producer] of peer.producers.entries()) {
-        if (producer.appData?.userId === targetUserId && producer.kind === kind) {
+        const sourceMatches = !source || producer.appData?.source === source;
+        if (producer.appData?.userId === targetUserId && producer.kind === kind && sourceMatches) {
+          producer.close();
+          peer.producers.delete(producerId);
+          closedIds.push(producerId);
+        }
+      }
+    }
+    return closedIds;
+  }
+
+  closeAllStudentProducersBySource(
+    sessionId: string,
+    source: 'mic' | 'webcam' | 'screen',
+  ): string[] {
+    const room = this.rooms.get(sessionId);
+    if (!room) return [];
+
+    const closedIds: string[] = [];
+    for (const peer of room.peers.values()) {
+      for (const [producerId, producer] of peer.producers.entries()) {
+        if (producer.appData?.role === 'STUDENT' && producer.appData?.source === source) {
           producer.close();
           peer.producers.delete(producerId);
           closedIds.push(producerId);

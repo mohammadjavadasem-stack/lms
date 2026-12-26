@@ -154,6 +154,18 @@ export class RecordingsService {
 
   async getRecordingDetailForStudent(recordingId: string, user: { userId: string; role: string }) {
     const rec = await this.assertRecordingAccess(recordingId, user);
+    const attachedFiles = await this.prisma.file.findMany({
+      where: {
+        deletedAt: null,
+        OR: [
+          { recordingId: rec.id },
+          ...(rec.sessionId ? [{ sessionId: rec.sessionId }] : []),
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, originalName: true, fileExtension: true, sizeBytes: true },
+    });
+
     return {
       id: rec.id,
       title: rec.title,
@@ -164,7 +176,7 @@ export class RecordingsService {
         title: rec.class.title,
         teacherName: `${rec.class.teacher.user.firstName} ${rec.class.teacher.user.lastName}`,
       },
-      files: rec.files,
+      files: attachedFiles,
     };
   }
 

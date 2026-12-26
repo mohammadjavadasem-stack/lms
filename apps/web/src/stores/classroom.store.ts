@@ -10,6 +10,7 @@ export interface ClassroomParticipant {
   fullName: string;
   role: 'ADMIN' | 'TEACHER' | 'STUDENT';
   permissions: MediaPermissions;
+  handRaised?: boolean;
 }
 
 export interface ChatMessageItem {
@@ -40,6 +41,7 @@ interface ClassroomState {
   upsertParticipant: (p: ClassroomParticipant) => void;
   removeParticipant: (userId: string) => void;
   updateParticipantPermissions: (userId: string, permissions: MediaPermissions) => void;
+  setParticipantHandRaised: (userId: string, raised: boolean) => void;
   addMessage: (msg: ChatMessageItem) => void;
   setSidebarTab: (tab: 'chat' | 'participants' | null) => void;
   resetClassroom: () => void;
@@ -75,6 +77,13 @@ export const useClassroomStore = create<ClassroomState>((set) => ({
     set((state) => ({
       participants: state.participants.map((p) =>
         p.userId === userId ? { ...p, permissions } : p,
+      ),
+    })),
+
+  setParticipantHandRaised: (userId, raised) =>
+    set((state) => ({
+      participants: state.participants.map((p) =>
+        p.userId === userId ? { ...p, handRaised: raised } : p,
       ),
     })),
 

@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthBootstrap } from './AuthBootstrap';
+import { GlobalThemeSync } from './GlobalThemeSync';
+import { LiquidGlassDock } from '@/components/layout/LiquidGlassDock';
 import { useThemeStore } from '@/stores/theme.store';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
@@ -35,7 +37,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthBootstrap>{children}</AuthBootstrap>
+      <AuthBootstrap>
+        <GlobalThemeSync />
+        {children}
+        <LiquidGlassDock />
+      </AuthBootstrap>
     </QueryClientProvider>
   );
 }

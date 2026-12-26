@@ -54,8 +54,12 @@ export default function StudentWatchRecordingPage() {
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-8">
         <div className="flex items-center justify-between">
           <Link
-            href="/student/my-classes"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white"
+            href={
+              recording.class?.id
+                ? `/student/my-classes/${recording.class.id}`
+                : '/student/my-classes'
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/70 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white"
           >
             <ArrowRight className="h-4 w-4" />
             بازگشت به کلاس {recording.class?.title}

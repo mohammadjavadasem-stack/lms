@@ -56,10 +56,14 @@ function ExamResultContent() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-8">
       <Link
-        href="/student/my-classes"
-        className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white"
+        href={
+          result.exam?.classId
+            ? `/student/my-classes/${result.exam.classId}`
+            : '/student/my-classes'
+        }
+        className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/70 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white"
       >
-        <ArrowRight className="h-4 w-4" /> بازگشت به کلاس‌های من
+        <ArrowRight className="h-4 w-4" /> بازگشت به کلاس
       </Link>
 
       {wasAuto && (

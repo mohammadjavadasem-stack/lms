@@ -18,8 +18,38 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'پلتفرم آموزش آنلاین و کلاس مجازی',
-  description: 'سامانه یکپارچه کلاس زنده WebRTC، ضبط خودکار HLS، آزمون آنلاین و مدیریت آموزشی',
+  title: {
+    default: 'پلتفرم آموزش آنلاین و کلاس مجازی LMS',
+    template: '%s | پلتفرم آموزش آنلاین LMS',
+  },
+  description:
+    'سامانه یکپارچه آموزش آنلاین، کلاس زنده تعاملی WebRTC، آرشیو ویدیوهای ضبط‌شده HLS، جزوات آموزشی و آزمون‌های هوشمند.',
+  keywords: [
+    'آموزش آنلاین',
+    'کلاس مجازی',
+    'سامانه LMS',
+    'آزمون آنلاین',
+    'تدریس خصوصی',
+    'ویدیو آموزشی',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'fa_IR',
+    title: 'پلتفرم آموزش آنلاین و کلاس مجازی LMS',
+    description:
+      'دسترسی به دوره‌های آموزشی، کلاس‌های زنده با کیفیت بالا، آرشیو ویدیوها و آزمون‌های استاندارد در یک محیط یکپارچه.',
+    siteName: 'پلتفرم آموزش آنلاین LMS',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'پلتفرم آموزش آنلاین و کلاس مجازی LMS',
+    description:
+      'سامانه یکپارچه کلاس زنده، آرشیو ویدیوهای آموزشی، جزوات و آزمون‌های آنلاین.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

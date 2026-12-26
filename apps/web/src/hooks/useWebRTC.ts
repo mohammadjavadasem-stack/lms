@@ -10,15 +10,31 @@ import {
   MediaPermissions,
 } from '@/stores/classroom.store';
 
+export interface RoomSettings {
+  allowStudentMic: boolean;
+  allowStudentCam: boolean;
+  allowStudentScreenShare: boolean;
+  whiteboardEnabled: boolean;
+  isRecording: boolean;
+}
+
 export function useWebRTC(sessionId: string, accessToken: string) {
   const deviceRef = useRef<mediasoupClient.Device | null>(null);
   const sendTransportRef = useRef<mediasoupClient.types.Transport | null>(null);
   const recvTransportRef = useRef<mediasoupClient.types.Transport | null>(null);
 
   const [socket, setSocket] = useState<Socket | null>(null);
+  const [classId, setClassId] = useState<string>('');
   const [permissions, setPermissions] = useState<MediaPermissions>({
     canSpeak: false,
     canShowVideo: false,
+  });
+  const [roomSettings, setRoomSettings] = useState<RoomSettings>({
+    allowStudentMic: false,
+    allowStudentCam: false,
+    allowStudentScreenShare: false,
+    whiteboardEnabled: false,
+    isRecording: true,
   });
   const [existingParticipants, setExistingParticipants] = useState<ClassroomParticipant[]>([]);
   const [remoteStreams, setRemoteStreams] = useState<ClassroomStream[]>([]);
@@ -44,9 +60,22 @@ export function useWebRTC(sessionId: string, accessToken: string) {
         rtpParameters: data.rtpParameters,
       });
 
+      // بهینه‌سازی بافر مرورگر برای کمترین تاخیر صدا
+      if ('contentHint' in consumer.track) {
+        consumer.track.contentHint = consumer.kind === 'audio' ? 'speech' : 'motion';
+      }
+
+      consumer.track.onended = () => {
+        setRemoteStreams((prev) => prev.filter((s) => s.producerId !== producerId));
+      };
+
       const stream = new MediaStream([consumer.track]);
       setRemoteStreams((prev) => [
-        ...prev.filter((s) => s.producerId !== producerId),
+        ...prev.filter(
+          (s) =>
+            s.producerId !== producerId &&
+            !(s.userId === appData.userId && s.source === appData.source),
+        ),
         {
           producerId,
           userId: appData.userId,
@@ -87,7 +116,13 @@ export function useWebRTC(sessionId: string, accessToken: string) {
           }
           if (!mounted) return;
 
+          if (joinRes.classId) {
+            setClassId(joinRes.classId);
+          }
           setPermissions(joinRes.permissions);
+          if (joinRes.roomSettings) {
+            setRoomSettings(joinRes.roomSettings);
+          }
           if (Array.isArray(joinRes.existingParticipants)) {
             setExistingParticipants(joinRes.existingParticipants);
           }
@@ -183,20 +218,59 @@ export function useWebRTC(sessionId: string, accessToken: string) {
       source === 'screen'
         ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
         : await navigator.mediaDevices.getUserMedia({
-            audio: source === 'mic',
+            audio:
+              source === 'mic'
+                ? {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true,
+                  }
+                : false,
             video:
-              source === 'webcam' ? { width: 1280, height: 720, frameRate: 24 } : false,
+              source === 'webcam'
+                ? {
+                    width: { ideal: 640 },
+                    height: { ideal: 360 },
+                    frameRate: { ideal: 15, max: 20 },
+                  }
+                : false,
           });
 
     const track =
       source === 'mic' ? stream.getAudioTracks()[0] : stream.getVideoTracks()[0];
+    if ('contentHint' in track) {
+      track.contentHint = source === 'mic' ? 'speech' : 'detail';
+    }
+
+    if (source === 'mic') {
+      return sendTransport.produce({
+        track,
+        appData: { source },
+        codecOptions: {
+          opusDtx: true,
+          opusFec: true,
+          opusMaxPlaybackRate: 48000,
+        },
+      });
+    }
+
+    if (source === 'webcam') {
+      return sendTransport.produce({
+        track,
+        appData: { source },
+        encodings: [{ maxBitrate: 450_000 }],
+      });
+    }
+
     return sendTransport.produce({ track, appData: { source } });
   };
 
   return {
     isConnected,
     joinError,
+    classId,
     permissions,
+    roomSettings,
     existingParticipants,
     remoteStreams,
     publishMedia,
